@@ -1,14 +1,51 @@
-# 层 · 个人博客系统
+# 层 · 个人博客系统（完善版）
 
-一个从零手写的个人博客套件：Hugo 静态前台 + Python 标准库后台 + MySQL + Nginx。包含网盘、留言板弹幕、点赞防刷、实时统计、ECharts 图表、多账户权限等模块。
+一个从零手写的全栈个人博客套件：**Hugo 静态前台 + Python 标准库后台 + MySQL + Nginx**。
+
+> 仓库不含服务器地址、数据库与任何密钥；所有截图来自实际运行界面，按本文即可自行部署复刻。
+
+## 界面预览
+
+**首页**（长导航 + 实时在线人数 + 动态标签 + 文章列表）
+
+![首页](docs/screenshots/home.png)
+
+**数据统计**（站点/访问统计、脱敏 IP 排行、7/14/30 天趋势、分类分布）
+
+![统计](docs/screenshots/stats.png)
+
+**留言板**（风景弹幕背景 + 液态玻璃留言规则 + IP 属地）
+
+![留言板](docs/screenshots/guestbook.png)
+
+**项目详情**（真实运行截图画廊 + 图文介绍）
+
+![项目详情](docs/screenshots/project.png)
+
+**后台登录**（晨雾山谷背景）
+
+![后台登录](docs/screenshots/admin-login.png)
+
+## 完善版增加的模块
+
+| 模块 | 主要内容 |
+| --- | --- |
+| 实时在线人数 | 导航栏绿色徽标 10 秒心跳刷新，后台仪表盘同步显示 |
+| 统计大屏 | 站点/访问双统计卡、脱敏 IP Top10、7/14/30 天访问趋势、分类分布饼图（ECharts 本地化） |
+| 笔记与项目 | 发布与更新双时间、置顶、封面图、项目创建时间、拖拽排序、回收站、项目成果画廊 |
+| 互动留言 | 弹幕 + 风景背景、留言规则、敏感词过滤开关、留言总开关、IP 属地、点赞防刷 |
+| 网盘资源 | 12GB 配额环图、月度下载上限、Referer 防盗链、下载日志、分页排序与批量删除 |
+| 安全与权限 | 管理员/只读双账户、账户管理、登录爆破锁定、操作审计、点赞/阅读 IP 去重 |
+| 视觉与适配 | 深色侧栏、液态玻璃、Inter 字体、Bootstrap Icons、animate.css、手机浏览器适配、无障碍焦点 |
 
 ## 目录结构
 
 ```
-blog/        Hugo 站点源码（模板、样式、脚本、内容）
-admin/       Python 后台（admin.py + 静态资源）
+admin/       Python 后台源码（admin.py）与静态资源（含本地化 ECharts、图标、字体）
+blog/        Hugo 站点源码（模板、样式、脚本、Markdown 内容）
+assets-src/  背景图源文件
+docs/        README 截图
 deploy.sh    一键同步并构建发布
-.gitignore   排除生成物与运行时密钥
 ```
 
 ## 技术栈
@@ -18,26 +55,15 @@ deploy.sh    一键同步并构建发布
 - 存储：MySQL 8.0
 - 部署：Nginx 反向代理 + 静态托管
 
-## 主要模块
-
-- 文章：Markdown 编辑、粘贴截图直传、封面图、置顶、双时间、回收站、拖拽排序
-- 网盘：12GB 配额、月度下载上限、Referer 防盗链、下载日志、图片在线预览
-- 互动：点赞（IP 24h 去重）、阅读量、留言板（敏感词过滤、IP 属地、弹幕）、实时在线人数
-- 数据：访问统计、脱敏 IP 排行、7/14/30 天趋势、服务器圆盘仪表与实时带宽
-- 账户：管理员 / 只读双角色、账户管理、登录爆破锁定、操作审计
-
 ## 部署概要
 
-1. 安装 MySQL 8.0，建库并导入表结构（首次启动 `admin.py` 自动建表）
-2. 配置服务器凭证（**不要提交到仓库**）：
-   - `/opt/boke-admin/config.json`：`secret`、`salt`、`password_hash`
-   - `/opt/boke-admin/db.pass`：数据库密码
-3. 首次初始化账户时通过环境变量传入初始密码：
+1. 安装 MySQL 8.0 并创建数据库；首次启动 `admin.py` 会自动建表
+2. 在服务器准备凭证（**不入库**）：`/opt/boke-admin/config.json`（`secret`、`salt`、`password_hash`）与 `/opt/boke-admin/db.pass`
+3. 通过环境变量设置初始账户后启动后台（账户建成后可移除）：
    ```bash
    BOKE_ROOT_PASS=<管理员密码> BOKE_READONLY_PASS=<只读密码> python3 admin.py
    ```
-   账户建好后环境变量可移除，后续密码在后台修改。
 4. Nginx 将 `/admin/` 反代到 `127.0.0.1:8080`，静态目录指向 `blog/public/`
-5. 修改 `deploy.sh` 中的 SSH 主机别名与发布目录后运行 `./deploy.sh`
+5. 设置 `BOKE_HOST`（服务器 SSH 别名）与 `HUGO_BASEURL`（站点地址）后运行 `./deploy.sh`
 
-> 仓库不含数据库、网盘文件、上传图片与任何凭证；这些运行时数据保存在服务器本地。
+> 依赖：`pip install pymysql`
