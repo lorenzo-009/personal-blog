@@ -16,3 +16,6 @@ __pycache__/
 
 # 本地工作笔记
 .workbuddy/
+
+# IDEA 项目配置
+.idea/
