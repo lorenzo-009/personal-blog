@@ -42,4 +42,8 @@ jobs:
         run: |
           set -e
           git remote add gitee "https://lorenzo_l:${GITEE_TOKEN}@gitee.com/lorenzo_l/personal-blog.git"
-          git push --mirror gitee
+          # 只推分支和标签（--mirror 会把 refs/remotes/* 也推过去，Gitee 会拒绝隐藏引用）
+          git push gitee "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*"
+          # 把 Gitee 仓库默认分支设为 main（失败不影响同步）
+          curl -s -X PATCH "https://gitee.com/api/v5/repos/lorenzo_l/personal-blog" \
+            -d "access_token=${GITEE_TOKEN}" -d "default_branch=main" > /dev/null || true
