@@ -1,0 +1,36 @@
+{{- $site := hugo.Data.site | default dict -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .IsHome }}{{ $site.title | default .Site.Title }} · {{ $site.description | default .Site.Params.description }}{{ else if eq .Kind "404" }}404 没有这一层 · {{ $site.title | default .Site.Title }}{{ else }}{{ .Title }} · {{ $site.title | default .Site.Title }}{{ end }}</title>
+<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ $site.description | default .Site.Params.description }}{{ end }}">
+<meta name="theme-color" content="#e8edf5">
+
+<script>
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      var saved = localStorage.getItem('theme');
+      var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = q === 'dark' || q === 'light' ? q : (saved || (dark ? 'dark' : 'light'));
+    } catch (e) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  })();
+</script>
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%231b2028'/><g stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'><path d='M9 11h14'/><path d='M9 16h14'/><path d='M9 21h14'/></g></svg>">
+
+{{ $css := resources.Get "css/main.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+
+{{ if .IsHome }}
+{{ with resources.Get "images/ocean.png" }}
+  {{ $ocean := .Crop "1536x944 Top" }}
+  {{ $ocean = $ocean.Resize "1600x q76 webp" }}
+  <style>:root{--ocean:url('{{ $ocean.RelPermalink }}')}</style>
+{{ end }}
+{{ end }}
+
+{{ if .IsHome }}
+<link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | relURL }}" title="{{ .Site.Title }}">
+{{ end }}

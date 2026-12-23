@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Lang }}">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body class="{{ if .IsHome }}home{{ end }}">
+  {{ $s := hugo.Data.site }}
+  {{ if and $s (eq ($s.announcement_on | default "0") "1") $s.announcement }}
+  <div class="site-notice" id="siteNotice" data-text="{{ $s.announcement }}">
+    <span class="notice-text">{{ $s.announcement }}</span>
+    <button class="notice-close" id="noticeClose" type="button" aria-label="关闭公告">✕</button>
+  </div>
+  {{ end }}
+  <div class="progress" aria-hidden="true"></div>
+
+  <div class="glow glow-1" aria-hidden="true"></div>
+  <div class="glow glow-2" aria-hidden="true"></div>
+  <div class="glow glow-3" aria-hidden="true"></div>
+  <div class="glow glow-4" aria-hidden="true"></div>
+
+  {{ partial "header.html" . }}
+
+  <main class="wrap">
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  <footer class="wrap footer">
+    <span>{{ (hugo.Data.site).footer | default .Site.Params.footer }}{{ with (hugo.Data.site).author }} · 由 {{ . }} 维护{{ end }}</span>
+    <span class="foot-links">
+      <a href="{{ "/stats/" | relURL }}">统计</a>
+      <a href="{{ "/pan/" | relURL }}">网盘</a>
+      <a href="{{ "/archives/" | relURL }}">归档</a>
+      <a href="{{ "index.xml" | relURL }}">RSS</a>
+    </span>
+  </footer>
+
+  <button class="totop" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  {{ partial "cmdk.html" . }}
+
+  {{ $js := resources.Get "js/main.js" | minify | fingerprint }}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+</body>
+</html>

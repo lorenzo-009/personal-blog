@@ -1,0 +1,32 @@
+{{- $p := . -}}
+{{- $cat := "" -}}
+{{- with $p.Params.categories }}{{ $cat = index . 0 }}{{ end -}}
+{{- $color := partial "color.html" $cat -}}
+{{- $updated := ne ($p.Lastmod.Format "2006-01-02") ($p.Date.Format "2006-01-02") -}}
+
+<li class="row glass" style="--accent-c: {{ $color }}">
+  <a href="{{ $p.RelPermalink }}">
+    {{ with $p.Params.cover }}<img class="row-cover" src="{{ . | relURL }}" alt="" loading="lazy">{{ end }}
+    <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "01-02" }}</time>
+    <div class="row-body">
+      <div class="row-top">
+        {{ if $p.Params.pin }}<span class="pin-badge">置顶</span>{{ end }}
+        {{ with $cat }}<span class="cat" style="--accent-c: {{ $color }}"><i></i>{{ . }}</span>{{ end }}
+        <span class="len">发布于 {{ $p.Date.Format "2006-01-02" }}</span>
+        {{ if $updated }}<span class="len">更新于 {{ $p.Lastmod.Format "2006-01-02" }}</span>{{ end }}
+        <span class="len">{{ $p.WordCount }} 字</span>
+        <span class="len" data-views="{{ $p.File.ContentBaseName }}">— 次阅读</span>
+      </div>
+      <h3>{{ $p.Title }}</h3>
+      <p>{{ $p.Summary | plainify | truncate 80 }}</p>
+      {{ with $p.Params.tags }}
+      <div class="tags">
+        {{ range . }}
+        {{ $c := partial "color.html" . }}
+        <span class="tag" style="--tc: {{ $c }}">#{{ . }}</span>
+        {{ end }}
+      </div>
+      {{ end }}
+    </div>
+  </a>
+</li>

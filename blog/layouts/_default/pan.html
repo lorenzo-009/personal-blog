@@ -1,0 +1,141 @@
+{{ define "main" }}
+
+<section class="page-head glass">
+  <h1>{{ .Title }}</h1>
+  <div class="page-intro">{{ .Content }}</div>
+</section>
+
+<div class="stat-grid" id="panStats">
+  <div class="stat-box glass"><b id="panCount">—</b><span>个文件</span></div>
+  <div class="stat-box glass"><b id="panSize">—</b><span>总大小</span></div>
+  <div class="stat-box glass"><b id="panDl">—</b><span>累计下载</span></div>
+</div>
+
+<section class="panel glass">
+  <div class="panel-head"><h2>文件列表</h2><span class="muted" id="panUpdated"></span></div>
+  <input type="search" id="panFilter" class="pan-filter" placeholder="搜文件名或说明…" hidden>
+  <ul class="rows" id="panList"></ul>
+  <p class="hint" id="panEmpty"></p>
+</section>
+
+<style>
+/* 网盘页局部样式（仅此页生效，不影响其他页面） */
+.pan-filter {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--muted);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  outline: none;
+}
+.pan-filter:focus { border-color: var(--ink); }
+.pan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.pan-main { min-width: 0; }
+.pan-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pan-meta { margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.pan-side { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.pan-dl, .pan-pv {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  transition: opacity 0.2s ease;
+}
+.pan-dl:hover, .pan-pv:hover { opacity: 0.85; }
+.pan-pv {
+  background: transparent;
+  border: 1px solid var(--muted);
+  color: var(--ink);
+  margin-top: 0;
+}
+.pan-dl.is-off {
+  background: transparent;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+  pointer-events: none;
+}
+</style>
+
+<script>
+(function () {
+  var FILES = [];
+  function human(n) {
+    if (n < 1024) return n + ' B';
+    var units = ['KB', 'MB', 'GB'];
+    var i = -1;
+    do { n /= 1024; i++; } while (n >= 1024 && i < units.length - 1);
+    return n.toFixed(1) + ' ' + units[i];
+  }
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s || '').replace(/</g, '&lt;'); }
+
+  function renderList() {
+    var kw = (el('panFilter').value || '').trim().toLowerCase();
+    var box = el('panList');
+    var shown = FILES.filter(function (f) {
+      if (!kw) return true;
+      return (f.name + ' ' + (f.note || '')).toLowerCase().indexOf(kw) > -1;
+    });
+    if (!shown.length) {
+      box.innerHTML = '<li class="row glass"><span class="muted">' +
+        (FILES.length ? '没有匹配的文件' : '还没有公开文件，上传后这里就会列出来。') + '</span></li>';
+      return;
+    }
+    box.innerHTML = shown.map(function (f) {
+      var out = f.month_limit > 0 && f.month_downloads >= f.month_limit;
+      var note = f.note ? ' · ' + esc(f.note) : '';
+      var pv = f.is_image
+        ? '<a class="pan-pv" target="_blank" rel="noopener" href="/admin/api/pan/download?id=' + f.id + '&inline=1">预览</a>'
+        : '';
+      return '<li class="row glass"><div class="pan-row">' +
+             '<div class="pan-main">' +
+               '<div class="pan-title">' + esc(f.name) + '</div>' +
+               '<div class="pan-meta">' + human(f.size || 0) + note +
+                 ' · 历史下载 ' + (f.downloads || 0) + ' 次' +
+                 (f.created ? ' · ' + esc(f.created) : '') + '</div>' +
+             '</div>' +
+             '<div class="pan-side">' + pv +
+               '<a class="pan-dl' + (out ? ' is-off' : '') + '" href="/admin/api/pan/download?id=' + f.id + '">' +
+                 (out ? '本月已满' : '下载') + '</a>' +
+             '</div>' +
+             '</div></li>';
+    }).join('');
+  }
+
+  fetch('/admin/api/pan/list')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      FILES = (d && d.files) || [];
+      el('panCount').textContent = FILES.length;
+      el('panSize').textContent = human(FILES.reduce(function (s, f) { return s + (f.size || 0); }, 0));
+      el('panDl').textContent = FILES.reduce(function (s, f) { return s + (f.downloads || 0); }, 0);
+      el('panUpdated').textContent = '实时数据';
+      if (FILES.length > 5) el('panFilter').hidden = false;
+      renderList();
+    })
+    .catch(function () {
+      el('panEmpty').textContent = '文件列表加载失败，稍后再试试。';
+    });
+
+  el('panFilter').addEventListener('input', renderList);
+})();
+</script>
+
+{{ end }}

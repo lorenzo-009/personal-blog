@@ -1,0 +1,7 @@
+{{- /*
+  按名称稳定地取一个颜色（同名永远同色）。
+  用于分类色条、标签底色，不依赖任何后端。
+*/ -}}
+{{- $palette := slice "#5fb89e" "#d98aa4" "#8f92e0" "#6ba8dd" "#cf9c6b" "#5cbfc9" "#b092dd" "#d67e7e" -}}
+{{- $key := . | default "未分类" -}}
+{{- index $palette (mod (hash.FNV32a $key) (len $palette)) -}}

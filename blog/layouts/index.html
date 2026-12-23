@@ -1,0 +1,105 @@
+{{ define "main" }}
+
+<section class="hero-home">
+  <p class="kicker reveal" style="--d:0ms">{{ .Site.Params.subtitle }}</p>
+  <h1 class="reveal" style="--d:80ms">{{ (hugo.Data.site).hero_title | default "从内核到浏览器，一层一层拆开看。" }}</h1>
+  <p class="lead reveal" style="--d:160ms">{{ (hugo.Data.site).description | default "这里记的是工程笔记。" }}</p>
+  <div class="chips reveal" style="--d:240ms">
+    {{ range first 5 .Site.Taxonomies.tags.ByCount }}
+    <a class="chip" href="{{ "/tags/" | relURL }}">#{{ .Name }} {{ .Count }}</a>
+    {{ end }}
+  </div>
+
+  <div class="pstats" id="siteStats">
+    <div class="reveal" style="--d:320ms"><b>{{ len (where .Site.RegularPages "Section" "posts") }}</b>文章</div>
+    <div class="reveal" style="--d:400ms"><b>{{ len .Site.Taxonomies.tags }}</b>标签</div>
+    <div class="reveal" style="--d:560ms"><b>{{ len (where .Site.RegularPages "Section" "projects") }}</b>项目</div>
+    <div class="reveal" style="--d:640ms"><b id="statVisits">—</b>访问</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>最近笔记</h2>
+    <a href="{{ "/posts/" | relURL }}">全部 →</a>
+  </div>
+
+  <ul class="rows">
+    {{ $posts := where .Site.RegularPages "Section" "posts" }}
+    {{ $pinned := where $posts ".Params.pin" true }}
+    {{ $others := where $posts ".Params.pin" "ne" true }}
+    {{ range first 6 (union $pinned (first 8 $others)) }}
+    {{ partial "post-row.html" . }}
+    {{ end }}
+  </ul>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>精选项目</h2>
+    <a href="{{ "/projects/" | relURL }}">全部 →</a>
+  </div>
+
+  <div class="grid">
+    {{ range first 2 ((where .Site.RegularPages "Section" "projects").ByWeight) }}
+    <a class="card glass card-link" href="{{ .RelPermalink }}">
+      <div class="card-top">
+        <h3>{{ .Title }}</h3>
+        <span class="badge">{{ .Params.status }}</span>
+      </div>
+      <p>{{ .Params.summary }}</p>
+      <div class="stack">{{ .Params.stack }}</div>
+      <span class="card-go">查看详情 →</span>
+    </a>
+    {{ end }}
+  </div>
+</section>
+
+<section class="section" id="panSection" hidden>
+  <div class="section-head">
+    <h2>网盘资源</h2>
+    <a href="{{ "/pan/" | relURL }}">全部 →</a>
+  </div>
+  <ul class="rows" id="homePan"></ul>
+</section>
+
+<script>
+(function () {
+  fetch('/admin/api/pan/list')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var files = (d && d.files) || [];
+      if (!files.length) return;
+      var sec = document.getElementById('panSection');
+      if (sec) sec.hidden = false;
+      function human(n) {
+        if (n < 1024) return n + ' B';
+        var u = ['KB', 'MB', 'GB'], i = -1;
+        do { n /= 1024; i++; } while (n >= 1024 && i < u.length - 1);
+        return n.toFixed(1) + ' ' + u[i];
+      }
+      var box = document.getElementById('homePan');
+      if (box) box.innerHTML = files.slice(0, 3).map(function (f) {
+        return '<li class="row glass"><a href="/pan/">' +
+               '<span class="row-title">' + f.name.replace(/</g, '&lt;') + '</span>' +
+               '<span class="row-meta">' + human(f.size || 0) + ' · 已下载 ' +
+               (f.downloads || 0) + ' 次</span></a></li>';
+      }).join('');
+    })
+    .catch(function () {});
+})();
+</script>
+
+<section class="section">
+  <div class="section-head">
+    <h2>标签</h2>
+    <a href="{{ "/tags/" | relURL }}">全部 →</a>
+  </div>
+  <div class="tagcloud">
+    {{ range first 12 .Site.Taxonomies.tags.ByCount }}
+    <a class="tag" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <b>{{ .Count }}</b></a>
+    {{ end }}
+  </div>
+</section>
+
+{{ end }}

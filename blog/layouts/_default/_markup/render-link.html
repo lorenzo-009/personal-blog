@@ -1,0 +1,3 @@
+{{- $u := .Destination -}}
+{{- $ext := or (hasPrefix $u "http://") (hasPrefix $u "https://") -}}
+<a href="{{ $u }}"{{ if $ext }} target="_blank" rel="noopener noreferrer" class="ext-link"{{ end }}{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>

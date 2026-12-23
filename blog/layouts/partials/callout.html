@@ -1,0 +1,6 @@
+{{- $type := .type -}}
+{{- $labels := dict "note" "说明" "tip" "提示" "warn" "注意" "danger" "警告" -}}
+<div class="callout callout-{{ $type }}">
+  <div class="callout-title">{{ with .title }}{{ . }}{{ else }}{{ index $labels $type }}{{ end }}</div>
+  <div class="callout-body">{{ .content | markdownify }}</div>
+</div>

@@ -1,0 +1,186 @@
+{{ define "main" }}
+
+<section class="page-head glass">
+  <h1>{{ .Title }}</h1>
+  <div class="page-intro">{{ .Content }}</div>
+  <p class="hint">实时数据 · 每次打开自动刷新</p>
+</section>
+
+<section class="panel glass">
+  <div class="panel-head"><h2>📄 站点统计</h2><span class="muted">文章 / 分类 / 标签</span></div>
+  <div class="stat-grid" id="siteGrid">
+    <div class="stat-box"><b id="sPosts">—</b><span>📄 文章总数</span></div>
+    <div class="stat-box"><b id="sCats">—</b><span>📁 分类数量</span></div>
+    <div class="stat-box"><b id="sTags">—</b><span>🏷️ 标签数量</span></div>
+    <div class="stat-box"><b id="sWords">—</b><span>✍️ 累计字数</span></div>
+    <div class="stat-box"><b id="sMsgs">—</b><span>💬 留言总数</span></div>
+    <div class="stat-box"><b id="sViews">—</b><span>👁 累计浏览</span></div>
+  </div>
+</section>
+
+<section class="panel glass">
+  <div class="panel-head"><h2>🙋 访问统计</h2><span class="muted">访客按独立 IP 去重</span></div>
+  <div class="stat-grid">
+    <div class="stat-box"><b id="aTodayV">—</b><span>🙋 今日访客</span></div>
+    <div class="stat-box"><b id="aMonthV">—</b><span>📅 本月访客</span></div>
+    <div class="stat-box"><b id="aTotalV">—</b><span>👥 总访客</span></div>
+    <div class="stat-box"><b id="aTodayP">—</b><span>👁 今日浏览量</span></div>
+    <div class="stat-box"><b id="aMonthP">—</b><span>📈 本月浏览量</span></div>
+    <div class="stat-box"><b id="aTotalP">—</b><span>🌐 总浏览量</span></div>
+  </div>
+</section>
+
+<div class="stats-two">
+  <section class="panel glass">
+    <div class="panel-head"><h2>🌐 访客来源 · 省份</h2></div>
+    <div class="ctype-row" id="stRegions"></div>
+    <p class="hint">IP 已脱敏（只显示前两段），归属地只到省</p>
+  </section>
+
+  <section class="panel glass">
+    <div class="panel-head"><h2>📊 文章分类分布</h2></div>
+    <div id="catPie" class="chart-box"></div>
+  </section>
+</div>
+
+<section class="panel glass">
+  <div class="panel-head">
+    <h2>📈 访问趋势</h2>
+    <span class="range-tabs" id="rangeTabs">
+      <button class="rt on" data-n="7">7 天</button>
+      <button class="rt" data-n="14">14 天</button>
+      <button class="rt" data-n="30">30 天</button>
+    </span>
+  </div>
+  <div id="trendChart" class="trend-box"></div>
+</section>
+
+<section class="panel glass">
+  <div class="panel-head"><h2>🔝 访问最多的 IP</h2><span class="muted">按访问次数排序，取前 10 · 已脱敏</span></div>
+  <div class="ip-list" id="stIps"></div>
+</section>
+
+<section class="panel glass">
+  <div class="panel-head"><h2>🔥 阅读排行</h2><a class="link" href="{{ "/posts/" | relURL }}">全部文章 →</a></div>
+  <ul class="rows" id="stTop"></ul>
+</section>
+
+<script src="/vendor/echarts.min.js"></script>
+<script>
+(function () {
+  function set(id, v) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = v;
+  }
+  function fmt(n) {
+    n = n || 0;
+    return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n;
+  }
+  var trend = null, full = null;
+
+  function drawTrend(days) {
+    if (!full || !window.echarts) return;
+    var daily = (full.daily || []).slice(-days);
+    var el = document.getElementById('trendChart');
+    var chart = trend && !trend.isDisposed() ? trend : echarts.init(el);
+    trend = chart;
+    chart.setOption({
+      grid: { left: 44, right: 16, top: 34, bottom: 26 },
+      legend: { top: 0, left: 'center', itemWidth: 12, itemHeight: 4, textStyle: { fontSize: 11, color: '#78828f' } },
+      tooltip: { trigger: 'axis' },
+      xAxis: { type: 'category', boundaryGap: false, data: daily.map(function (x) { return x.d; }),
+               axisLine: { lineStyle: { color: '#e3e9f2' } }, axisLabel: { color: '#78828f', fontSize: 10 } },
+      yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#f0f3f8' } },
+               axisLabel: { color: '#78828f', fontSize: 10 } },
+      series: [
+        { name: '浏览量', type: 'line', smooth: true, showSymbol: false,
+          data: daily.map(function (x) { return x.views || 0; }),
+          lineStyle: { width: 2.5, color: '#2f5fe0' }, areaStyle: { color: 'rgba(47,95,224,0.10)' } },
+        { name: '访客数', type: 'line', smooth: true, showSymbol: false,
+          data: daily.map(function (x) { return x.visitors || 0; }),
+          lineStyle: { width: 2, color: '#17a673' }, areaStyle: { color: 'rgba(23,166,115,0.08)' } }
+      ]
+    });
+  }
+
+  document.getElementById('rangeTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.rt');
+    if (!b) return;
+    Array.prototype.forEach.call(this.querySelectorAll('.rt'), function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    drawTrend(parseInt(b.getAttribute('data-n'), 10) || 7);
+  });
+
+  fetch('/admin/api/stats')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      full = d;
+      if (!d) return;
+      set('sPosts', d.posts || 0);
+      set('sCats', d.categories ? d.categories.length : 0);
+      set('sTags', d.tags || 0);
+      set('sWords', fmt(d.words));
+      set('sMsgs', d.messages || 0);
+      set('sViews', fmt(d.views || 0));
+
+      set('aTodayV', d.today_visitors || 0);
+      set('aMonthV', d.month_visitors || 0);
+      set('aTotalV', d.total_visitors || 0);
+      set('aTodayP', d.today_views || 0);
+      set('aMonthP', d.month_views || 0);
+      set('aTotalP', d.total_views || 0);
+
+      var regs = d.regions || [];
+      var rb = document.getElementById('stRegions');
+      if (rb) {
+        rb.innerHTML = regs.length
+          ? regs.map(function (r) {
+              return '<span class="tag">' + r.region + ' <b>' + r.c + '</b></span>';
+            }).join('')
+          : '<span class="muted">暂无数据</span>';
+      }
+
+      var ips = d.top_ips || [];
+      var ib = document.getElementById('stIps');
+      if (ib) {
+        ib.innerHTML = ips.length
+          ? ips.map(function (r) {
+              return '<div class="ip-row"><b class="mono">' + r.ip + '</b>' +
+                     '<span class="tag">' + r.region + '</span>' +
+                     '<span class="ip-c">' + r.c + ' 次</span><span class="muted">' + r.last + '</span></div>';
+            }).join('')
+          : '<p class="muted">还没有访问记录</p>';
+      }
+
+      var cats = d.categories || [];
+      if (cats.length && window.echarts) {
+        echarts.init(document.getElementById('catPie')).setOption({
+          tooltip: { trigger: 'item', formatter: '{b}: {c} 篇（{d}%）' },
+          series: [{ type: 'pie', radius: ['40%', '72%'], center: ['50%', '50%'],
+            label: { fontSize: 10, color: '#47505e', formatter: '{b} {c}' },
+            data: cats.map(function (c) { return { name: c.name, value: c.c }; }) }]
+        });
+      }
+
+      drawTrend(7);
+      window.addEventListener('resize', function () {
+        if (trend && !trend.isDisposed()) trend.resize();
+      });
+
+      var tops = d.top || [];
+      var tb = document.getElementById('stTop');
+      if (tb) {
+        tb.innerHTML = tops.length
+          ? tops.map(function (t) {
+              return '<li class="row glass"><a href="/posts/' + t.slug + '/">' +
+                     '<span class="row-title">' + t.title + '</span>' +
+                     '<span class="row-meta">' + (t.views || 0) + ' 次阅读</span></a></li>';
+            }).join('')
+          : '<li class="row glass"><span class="muted">还没有阅读数据</span></li>';
+      }
+    })
+    .catch(function () {});
+})();
+</script>
+
+{{ end }}

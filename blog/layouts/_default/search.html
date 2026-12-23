@@ -1,0 +1,17 @@
+{{ define "main" }}
+
+<section class="page-head glass">
+  <h1>{{ .Title }}</h1>
+  <div class="page-intro">{{ .Content }}</div>
+</section>
+
+<div class="search-box glass">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  <input id="search-input" type="search" placeholder="搜标题、摘要、标签…" autocomplete="off" spellcheck="false" aria-label="搜索">
+</div>
+
+<p class="search-hint">正在准备索引…</p>
+
+<div class="search-results" id="search-results"></div>
+
+{{ end }}

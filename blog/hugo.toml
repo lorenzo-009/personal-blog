@@ -1,0 +1,86 @@
+baseURL = "http://8.156.39.1/"
+locale = "zh-cn"
+defaultContentLanguage = "zh"
+title = "层"
+enableRobotsTXT = true
+hasCJKLanguage = true
+summaryLength = 60
+
+[params]
+  subtitle = "LAYERS"
+  description = "从内核到浏览器，一层一层往上拆。"
+  footer = "层 · Hugo 生成 · Nginx 托管"
+
+[pagination]
+  pagerSize = 10
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[related]
+  threshold = 20
+  includeNewer = true
+  toLower = true
+  [[related.indices]]
+    name = "tags"
+    weight = 100
+  [[related.indices]]
+    name = "date"
+    weight = 10
+
+[menu]
+  [[menu.main]]
+    name = "笔记"
+    url = "/posts/"
+    weight = 10
+  [[menu.main]]
+    name = "归档"
+    url = "/archives/"
+    weight = 20
+  [[menu.main]]
+    name = "项目"
+    url = "/projects/"
+    weight = 30
+  [[menu.main]]
+    name = "标签"
+    url = "/tags/"
+    weight = 40
+  [[menu.main]]
+    name = "更新日志"
+    url = "/changelog/"
+    weight = 45
+  [[menu.main]]
+    name = "统计"
+    url = "/stats/"
+    weight = 46
+  [[menu.main]]
+    name = "网盘"
+    url = "/pan/"
+    weight = 47
+  [[menu.main]]
+    name = "留言"
+    url = "/guestbook/"
+    weight = 48
+  [[menu.main]]
+    name = "关于"
+    url = "/about/"
+    weight = 50
+
+[markup]
+  [markup.highlight]
+    noClasses = true
+    style = "github"
+    lineNos = false
+    codeFences = true
+    guessSyntax = true
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+    ordered = false
+
+[sitemap]
+  changefreq = "monthly"
+  priority = 0.5
+  filename = "sitemap.xml"

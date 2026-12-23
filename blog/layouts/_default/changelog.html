@@ -1,0 +1,29 @@
+{{ define "main" }}
+
+<section class="page-head glass">
+  <h1>{{ .Title }}</h1>
+  <div class="page-intro">{{ .Content }}</div>
+</section>
+
+<div class="releases">
+  {{ range hugo.Data.changelog.entries }}
+  <article class="release glass">
+    <div class="release-side">
+      <span class="release-ver">{{ .version }}</span>
+      <time datetime="{{ .date }}">{{ .date }}</time>
+    </div>
+    <div class="release-body">
+      {{ with .title }}<h2>{{ . }}</h2>{{ end }}
+      <ul>
+        {{ range .changes }}
+        <li><span class="ctype {{ .type }}">{{ .type }}</span><span>{{ .text }}</span></li>
+        {{ end }}
+      </ul>
+    </div>
+  </article>
+  {{ else }}
+  <p class="empty-note">还没有记录。</p>
+  {{ end }}
+</div>
+
+{{ end }}

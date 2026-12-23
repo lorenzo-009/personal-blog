@@ -1,0 +1,16 @@
+{{ define "main" }}
+
+<section class="page-head glass">
+  <h1>{{ .Title }}</h1>
+  <div class="page-intro">{{ .Content }}</div>
+</section>
+
+<div class="cloud glass">
+  {{ range .Pages }}
+  <a class="cloud-item" href="{{ .RelPermalink }}">
+    {{ .Title }}<span>{{ len .Pages }}</span>
+  </a>
+  {{ end }}
+</div>
+
+{{ end }}

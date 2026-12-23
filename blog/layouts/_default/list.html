@@ -1,0 +1,21 @@
+{{ define "main" }}
+
+<section class="page-head glass">
+  <h1>{{ .Title }}</h1>
+  {{ with .Content }}<div class="page-intro">{{ . }}</div>{{ end }}
+  {{ if .Pages }}<p class="count">{{ len .Pages }} 篇</p>{{ end }}
+</section>
+
+{{ $pag := .Paginate .Pages }}
+<ul class="rows">
+  {{ $pinned := where $pag.Pages ".Params.pin" true }}
+  {{ $others := where $pag.Pages ".Params.pin" "ne" true }}
+  {{ range $pinned }}{{ partial "post-row.html" . }}{{ end }}
+  {{ range $others }}{{ partial "post-row.html" . }}{{ end }}
+</ul>
+
+{{ partial "pagination.html" $pag }}
+
+{{ if .Pages }}{{ end }}
+
+{{ end }}

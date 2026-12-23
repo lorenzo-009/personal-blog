@@ -1,0 +1,25 @@
+{{ define "main" }}
+
+<section class="page-head glass">
+  <h1>{{ .Title }}</h1>
+  <div class="page-intro">{{ .Content }}</div>
+</section>
+
+<div class="grid">
+  {{ range .Pages.ByWeight }}
+  <a class="card glass card-link" href="{{ .RelPermalink }}">
+    <div class="card-top">
+      <h3>{{ .Title }}</h3>
+      <span class="badge">{{ .Params.status }}</span>
+    </div>
+    <p>{{ .Params.summary }}</p>
+    <div class="stack">{{ .Params.stack }}</div>
+    <div class="card-meta-row">
+      {{ with .Params.created_at }}<span class="card-date">创建于 {{ . }}</span>{{ end }}
+      <span class="card-go">查看详情 →</span>
+    </div>
+  </a>
+  {{ end }}
+</div>
+
+{{ end }}

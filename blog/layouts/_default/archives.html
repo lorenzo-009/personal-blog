@@ -1,0 +1,27 @@
+{{ define "main" }}
+
+<section class="page-head glass">
+  <h1>{{ .Title }}</h1>
+  <div class="page-intro">{{ .Content }}</div>
+  <p class="count">共 {{ len (where .Site.RegularPages "Section" "posts") }} 篇</p>
+</section>
+
+{{ $pages := where .Site.RegularPages "Section" "posts" }}
+
+{{ range $pages.GroupByDate "2006" }}
+<section class="archive-year">
+  <h2>{{ .Key }} <span class="year-count">{{ len .Pages }} 篇</span></h2>
+  <ul class="archive-list glass">
+    {{ range .Pages }}
+    <li>
+      <a href="{{ .RelPermalink }}">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time>
+        <span>{{ .Title }}</span>
+      </a>
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}
+
+{{ end }}

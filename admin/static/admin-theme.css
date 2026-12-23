@@ -1,0 +1,393 @@
+/* ============================================================
+   后台设计系统 v2 —— 在 admin.css 之上叠加的高级主题层
+   深色侧栏 · 通透背景 · 白卡精影 · 细节质感
+   ============================================================ */
+
+/* ---------- 背景：去掉灰蒙层，让照片透出来 ---------- */
+
+body:not(.embed) {
+  background-color: #dbe4f0;
+  background-image:
+    linear-gradient(180deg, rgba(236,243,252,0.34) 0%, rgba(228,237,249,0.46) 100%),
+    radial-gradient(1100px 480px at 88% -8%, rgba(47, 95, 224, 0.14), transparent 62%),
+    url("/admin/static/img/bg-admin.jpg");
+  background-size: cover, cover, cover;
+  background-position: center, center, center 42%;
+  background-attachment: fixed, fixed, fixed;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+}
+
+/* ---------- 侧栏：深色高级面板 ---------- */
+
+.sidebar {
+  background: linear-gradient(185deg, #131b2e 0%, #0c1220 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.side-brand { border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+
+.side-txt b { color: #f2f5fb; letter-spacing: 0.01em; }
+.side-txt small { color: rgba(255, 255, 255, 0.42); }
+
+.side-group {
+  color: rgba(255, 255, 255, 0.34);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.side-link {
+  color: rgba(255, 255, 255, 0.62);
+  border-radius: 9px;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.side-link:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
+
+.side-link.is-active {
+  background: linear-gradient(90deg, rgba(47, 95, 224, 0.95), rgba(47, 95, 224, 0.45));
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(47, 95, 224, 0.35);
+}
+
+.side-link.is-active .ic { color: #ffffff; }
+
+.side-foot { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.side-foot .side-mini { color: rgba(255, 255, 255, 0.55); }
+.side-foot .side-mini:hover { color: #ffffff; }
+
+.sync-state { color: rgba(255, 255, 255, 0.45); }
+.sync-state.ok { color: #5fd4a5; }
+.sync-state.fail { color: #ff8f8f; }
+
+/* ---------- 页头与卡片 ---------- */
+
+.page-head h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.page-head p { font-size: 13px; }
+
+.panel,
+.form-card,
+.tagcloud-box,
+.info-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 10px 30px -14px rgba(15, 23, 42, 0.14);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.stat-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 22px -12px rgba(15, 23, 42, 0.12);
+}
+
+.stat-card b {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  background: linear-gradient(160deg, #11151b, #2c3a52);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 列表条目也吃白卡质感 */
+.release,
+.msg-item {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 13px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  border-radius: 10px;
+  font-weight: 500;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease,
+    border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn.primary {
+  background: linear-gradient(140deg, #3f74f0, #2a52c9);
+  box-shadow: 0 4px 14px rgba(47, 95, 224, 0.28);
+}
+
+.btn.primary:hover {
+  box-shadow: 0 6px 18px rgba(47, 95, 224, 0.38);
+  transform: translateY(-1px);
+}
+
+.btn.ghost { background: rgba(255, 255, 255, 0.72); }
+
+/* ---------- 表格 ---------- */
+
+.log-table th {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(244, 247, 251, 0.85);
+}
+
+.log-wrap,
+.tagcloud-box .log-wrap { border-radius: 12px; overflow: hidden; }
+
+/* ---------- 登录页：照片当主角，卡片深色玻璃 ---------- */
+
+.login-wrap {
+  background-image:
+    linear-gradient(200deg, rgba(13, 19, 34, 0.30) 0%, rgba(13, 19, 34, 0.62) 100%),
+    url("/admin/static/img/bg-admin.jpg");
+  background-size: cover, cover;
+  background-position: center;
+}
+
+.login-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  box-shadow: 0 24px 70px -18px rgba(9, 14, 26, 0.55);
+  padding: 38px 34px;
+}
+
+.login-card .logo i { background: linear-gradient(140deg, #3f74f0, #2a52c9); }
+
+.login-card h1 { font-size: 20px; letter-spacing: -0.02em; }
+
+/* ---------- 桌面模式墙壁 ---------- */
+
+.desk-wall { background: #0d1322; }
+.desk-wall .orb { opacity: 0.85; }
+
+/* ---------- 输入控件聚焦质感 ---------- */
+
+.field input:focus,
+.field textarea:focus,
+.toolbar input[type="search"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(47, 95, 224, 0.14);
+}
+
+/* ---------- 杂项细节 ---------- */
+
+.tag { border-radius: 999px; }
+
+.mini-row a:hover { color: var(--accent); }
+
+.chip.on,
+.chips-row .chip.on { background: var(--accent-soft); }
+
+/* ============================================================
+   v3：开源组件层 —— Inter 字体 · Bootstrap Icons · Open Props
+   ============================================================ */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/admin/static/vendor/fonts/inter-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/admin/static/vendor/fonts/inter-latin-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/admin/static/vendor/fonts/inter-latin-700.woff2') format('woff2');
+}
+
+:root {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+body {
+  font-feature-settings: 'cv11', 'ss01';
+  letter-spacing: -0.006em;
+}
+
+/* 数字统计用 Inter 等宽数字，对齐更精致 */
+.stat-card b,
+.g-txt b,
+.kv dd b {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+/* 统计卡：Bento 风格（带图标） */
+.stat-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.stat-card .sc-top {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 15px;
+  margin-bottom: 9px;
+}
+
+.stat-card:nth-child(2) .sc-top { background: #fff4e2; color: #b7791f; }
+.stat-card:nth-child(3) .sc-top { background: #e8f7f1; color: #17a673; }
+.stat-card:nth-child(4) .sc-top { background: #f3ecff; color: #7c5cd6; }
+.stat-card:nth-child(5) .sc-top { background: #fdecec; color: #e0245e; }
+
+.stat-card .sc-top .bi { line-height: 1; }
+
+/* 卡片悬浮：Open Props 缓动 + 阴影令牌 */
+.stat-card:hover,
+.panel:hover,
+.form-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-3, 0 10px 30px -10px rgba(15, 23, 42, 0.18));
+  transition: box-shadow var(--ease-out-4, 0.25s) var(--ease-out-4, cubic-bezier(.2,.8,.2,1)),
+    transform 0.2s ease;
+}
+
+/* 空状态与提示更柔和 */
+.empty {
+  padding: 26px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* 侧栏顶部品牌光晕 */
+.side-brand {
+  background:
+    radial-gradient(140px 60px at 20% 0%, rgba(47, 95, 224, 0.35), transparent 70%);
+}
+
+/* 面包屑式页脚微调 */
+.side-mini { border-radius: 8px; }
+
+/* ---------- 账户与侧栏用户徽章 ---------- */
+
+.side-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.side-u-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f2f5fb;
+}
+
+.role-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.role-badge.is-admin { background: rgba(47, 95, 224, 0.35); color: #cfe0ff; }
+.role-badge.is-readonly { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.65); }
+
+.account-acts { gap: 8px; flex-wrap: wrap; }
+
+.pw-input {
+  width: 110px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  background: #fff;
+  color: var(--ink);
+}
+
+/* ---------- 网盘用量环图（纯 SVG，稳定渲染） ---------- */
+
+.quota-donut {
+  position: relative;
+  width: 230px;
+  margin: 12px auto 6px;
+  text-align: center;
+}
+
+.quota-donut svg {
+  width: 170px;
+  height: 170px;
+  transform: rotate(-90deg);
+}
+
+.quota-donut .qd-bg { fill: none; stroke: #eef1f6; stroke-width: 13; }
+
+.quota-donut .qd-val {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 13;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.quota-warn .qd-val { stroke: #d97b2c; }
+
+.qd-txt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.qd-txt b { font-size: 24px; letter-spacing: -0.02em; }
+.qd-txt span { font-size: 11px; color: var(--muted); }
+
+.qd-legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.qd-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  margin-right: 5px;
+}
+
+.qd-legend .dot-used { background: var(--accent); }
+.quota-warn .dot-used { background: #d97b2c; }
+.qd-legend .dot-free { background: #eef1f6; }

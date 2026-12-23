@@ -1,0 +1,18 @@
+# 运行时密钥与凭证（只存在服务器，绝不入库）
+admin/config.json
+admin/db.pass
+*.pass
+.env
+
+# Hugo 生成物（部署时在服务器重新生成）
+blog/public/
+blog/resources/_gen/
+blog/data/
+blog/.backup/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 本地工作笔记
+.workbuddy/

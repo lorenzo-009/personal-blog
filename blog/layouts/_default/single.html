@@ -1,0 +1,147 @@
+{{ define "main" }}
+
+<article class="article glass" data-slug="{{ .File.ContentBaseName }}">
+  <header class="article-head">
+    <h1>{{ .Title }}</h1>
+    <div class="article-meta">
+      <span>发布于 <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></span>
+      <span class="sep">·</span>
+      <span>更新于 <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "2006-01-02" }}</time></span>
+      <span class="sep">·</span>
+      <span>{{ .WordCount }} 字</span>
+      <span class="sep">·</span>
+      <span><b id="viewCount" class="views-inline">—</b> 次阅读</span>
+      {{ with .Params.tags }}
+        {{ range . }}
+        <a class="tag-link" href="{{ "/tags/" | relURL }}{{ . | urlize }}/">#{{ . }}</a>
+        {{ end }}
+      {{ end }}
+    </div>
+  </header>
+
+  {{ with .Params.cover }}
+  <div class="article-cover">
+    <img src="{{ . | relURL }}" alt="{{ $.Title }}" loading="eager">
+  </div>
+  {{ end }}
+
+  {{ with .TableOfContents }}
+    {{ if ne . "" }}
+    <div class="toc glass" data-toc>
+      <button class="toc-toggle" type="button" aria-expanded="false">
+        <span>目录</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <nav>{{ . }}</nav>
+    </div>
+    {{ end }}
+  {{ end }}
+
+  <div class="content">
+    {{ .Content }}
+  </div>
+
+  <footer class="article-foot">
+    {{ with .PrevInSection }}<a class="prev" href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}
+    {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}
+  </footer>
+
+  <div class="article-actions">
+    <button class="act-btn like-btn" type="button" id="likeBtn" aria-label="给这篇文章点赞">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.8S4.6 16.2 2.6 11.7C1.2 8.5 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2c1-1.6 2.6-2.7 4.6-2.7 3.4 0 5.2 3.5 3.8 6.7-2 4.5-9.4 9.1-9.4 9.1z"/></svg>
+      <span>点赞</span>
+      <b id="likeCount">—</b>
+    </button>
+    <button class="act-btn" type="button" data-share>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      <span>复制链接</span>
+    </button>
+    <a class="act-btn" href="{{ "index.xml" | relURL }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span>RSS</span>
+    </a>
+  </div>
+
+  {{ partial "series.html" . }}
+
+  {{ $related := first 3 (.Site.RegularPages.Related .) }}
+  {{ if $related }}
+  <section class="related">
+    <h3>相关笔记</h3>
+    <ul>
+      {{ range $related }}
+      <li><a href="{{ .RelPermalink }}"><time>{{ .Date.Format "01-02" }}</time>{{ .Title }}</a></li>
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+  {{ $raw := .RawContent }}
+  {{ $hasMath := or (strings.Contains $raw "$$") (strings.Contains $raw "\\(") (strings.Contains $raw "\\[") }}
+  {{ $hasMermaid := findRE "```mermaid" $raw 1 }}
+  {{ if or $hasMath $hasMermaid }}
+  <script>
+  (function () {
+    var CDN = 'https://registry.npmmirror.com';
+    var hasMath = {{ $hasMath }};
+    var hasMermaid = {{ if $hasMermaid }}true{{ else }}false{{ end }};
+
+    function addScript(src, onload) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = onload;
+      document.head.appendChild(s);
+    }
+
+    /* KaTeX：只有写公式（$$、\(\、\[\）的文章才会加载 */
+    function loadKatex() {
+      if (window.renderMathInElement) return render();
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = CDN + '/katex/0.16.11/files/dist/katex.min.css';
+      document.head.appendChild(css);
+      addScript(CDN + '/katex/0.16.11/files/dist/katex.min.js', function () {
+        addScript(CDN + '/katex/0.16.11/files/dist/contrib/auto-render.min.js', render);
+      });
+      function render() {
+        renderMathInElement(document.querySelector('.content'), {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    /* Mermaid：只有含 ```mermaid 代码块的文章才会加载 */
+    function loadMermaid() {
+      var codes = document.querySelectorAll('.content code.language-mermaid');
+      var divs = [];
+      Array.prototype.forEach.call(codes, function (code) {
+        var box = code.closest('.highlight') || code.parentNode;
+        var div = document.createElement('pre');
+        div.className = 'mermaid';
+        div.style.textAlign = 'center';
+        div.textContent = code.textContent;
+        box.parentNode.replaceChild(div, box);
+        divs.push(div);
+      });
+      if (window.mermaid) return run();
+      addScript(CDN + '/mermaid/10.9.1/files/dist/mermaid.min.js', function () {
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default'
+        });
+        mermaid.run({ nodes: divs }).catch(function () {});
+      });
+    }
+
+    if (hasMath) loadKatex();
+    if (hasMermaid) loadMermaid();
+  })();
+  </script>
+  {{ end }}
+</article>
+
+{{ end }}
