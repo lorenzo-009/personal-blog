@@ -37,9 +37,9 @@ jobs:
           fi
 
       - name: Mirror to Gitee
-        uses: wearerequired/git-mirror-action@master
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.PRIVATE }}
-        with:
-          source-repo: https://github.com/lorenzo-009/personal-blog.git
-          destination-repo: git@gitee.com:lorenzo_l/personal-blog.git
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          set -e
+          git remote add gitee "https://lorenzo_l:${GITEE_TOKEN}@gitee.com/lorenzo_l/personal-blog.git"
+          git push --mirror gitee
