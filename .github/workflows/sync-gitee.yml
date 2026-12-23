@@ -13,6 +13,29 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Ensure Gitee repo exists
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          set -e
+          code=$(curl -s -o /dev/null -w "%{http_code}" "https://gitee.com/api/v5/repos/lorenzo_l/personal-blog?access_token=${GITEE_TOKEN}")
+          if [ "$code" = "200" ]; then
+            echo "Gitee 仓库已存在，跳过创建"
+          elif [ "$code" = "404" ]; then
+            echo "Gitee 仓库不存在，自动创建 personal-blog ..."
+            curl -sf -X POST "https://gitee.com/api/v5/user/repos" \
+              -d "access_token=${GITEE_TOKEN}" \
+              -d "name=personal-blog" \
+              -d "private=false" \
+              -d "auto_init=false" \
+              -d "description=「层」个人博客系统：Hugo + Python 标准库后台 + MySQL"
+            echo ""
+            echo "已创建同名仓库"
+          else
+            echo "检查 Gitee 仓库失败（HTTP $code），请检查 GITEE_TOKEN 权限"
+            exit 1
+          fi
+
       - name: Mirror to Gitee
         uses: wearerequired/git-mirror-action@master
         env:
